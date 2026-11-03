@@ -215,6 +215,11 @@ const places: Place[] = [
     about: ['Go after 18:00 when the lights are on; Fridays are busy and loud but safe. Loop: Warmoesstraat → Oudezijds Voorburgwal → Oude Kerk → Oudezijds Achterburgwal → Zeedijk (Chinatown) → Nieuwmarkt. 25–30 min.', 'Café de Sluyswacht and the Waag on Nieuwmarkt are the natural end point for a beer.'],
     hours: 'Always · lights from ~18:00', price: 'Free', duration: '30 min', stop: 'Walk 5 min from Centraal (Damrak side)',
     tips: ['Never photograph the windows — it is enforced by the workers and the police.', 'Keep phones and wallets zipped; pickpockets work the crowd.', 'Tour groups were banned here; walk it yourselves.'] },
+  { id: 'erotic-museum', name: 'Erotic Museum', city: 'amsterdam', cat: 'museum', pos: { lat: 52.3728, lng: 4.8990 }, rating: 1, tags: ['rainy', 'evening'],
+    blurb: 'Kitsch, 18+ museum in a narrow canal house on Oudezijds Achterburgwal, right on the De Wallen loop. A few erotic drawings by John Lennon, original Bettie Page photos, a bicycle-powered contraption. A 30-minute giggle, not a highlight.',
+    about: ['Shop on the ground floor, exhibits on the narrow floors above (steep Amsterdam stairs); the top-floor gallery runs rotating erotic-art shows. Reviews call it dated and dusty — fun because it is silly.', 'Open till 01:00 (02:00 Fri), so it slots in after the cruise if you take the 21:10 Eurostar — or skip the museum and just walk past on the De Wallen loop.'],
+    hours: 'Daily 11–01 · Fri–Sat till 02 (verify)', price: '€7–10 (sources differ, verify)', duration: '30 min', stop: 'Oudezijds Achterburgwal 54 · 8 min walk from Centraal',
+    tips: ['Bring cash — reviews say cards are not accepted.', 'Adults only (18+); no child tickets.', 'The Sex Museum (Venustempel) on Damrak is the better-known rival if you only do one.'] },
   // ===== DAY TRIPS (Sat/Sun/Mon) =====
   { id: 'ghent', name: 'Ghent · Winterfeesten', city: 'daytrips', cat: 'xmas', pos: { lat: 51.0543, lng: 3.7215 }, rating: 3, tags: ['must', 'evening', 'romantic'],
     blurb: 'Graslei at dusk, three towers in a row, a Christmas market with rink, curling and Ferris wheel (3 Dec – 3 Jan). 55 min by train, every 15 min. Best Sunday.',
@@ -495,6 +500,7 @@ const days: Day[] = [
       { id: 'd4-i8', kind: 'food', title: 'Bitterballen at Café Luxembourg', sub: 'Spui · the Dutch snack done right', placeId: 'cafe-luxembourg' },
       { id: 'd4-i9', kind: 'food', title: 'Albert Cuyp stroopwafels', sub: 'Fresh from the iron, €3 · stalls close 17:00', placeId: 'albert-cuyp', optional: true },
       { id: 'd4-i10', kind: 'sight', title: 'De Wallen after dark', sub: 'Oude Kerk, red-lit canals, Zeedijk → Nieuwmarkt · 30 min walk-through', placeId: 'red-light', tags: ['evening'], optional: true },
+      { id: 'd4-i11', kind: 'sight', title: 'Erotic Museum', sub: 'On the De Wallen loop · 18+, cash, open till 02:00 Fri · 30 min', placeId: 'erotic-museum', tags: ['evening'], optional: true },
     ],
   },
   {
