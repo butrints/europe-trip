@@ -18,7 +18,7 @@ const visited = useChecklist(`${t.slug}:visited`);
 const picks = usePicks(t.slug);
 
 const el = ref<HTMLElement | null>(null);
-const cityF = ref(t.cities[0].id);
+const cityF = ref<string>(t.cities[0].id);   // a city id, or 'all' for every city on one map
 const catF = ref<'all' | 'picked' | 'must' | 'xmas' | 'food' | 'view' | 'museum'>('all');
 const selected = ref<Place | null>(null);
 let map: L.Map | null = null;
@@ -26,7 +26,7 @@ let layer: L.LayerGroup | null = null;
 
 const kindOf: Record<PlaceCategory, string> = { sight: 'sight', view: 'view', museum: 'sight', food: 'food', cafe: 'food', bar: 'food', market: 'food', xmas: 'xmas', shop: 'shop', park: 'free', station: 'transit', stay: 'home' };
 const matches = (p: Place) => {
-  if (p.city !== cityF.value) return false;
+  if (cityF.value !== 'all' && p.city !== cityF.value) return false;
   const f = catF.value;
   if (f === 'all') return true;
   if (f === 'picked') return picks.daysWith(p.id).length > 0;
@@ -49,7 +49,7 @@ function render() {
   if (!map || !layer) return;
   layer.clearLayers();
   const bounds: L.LatLngExpression[] = [];
-  if (t.base.confirmed && t.base.pos && cityF.value === t.cities[0].id) {
+  if (t.base.confirmed && t.base.pos && (cityF.value === 'all' || cityF.value === t.cities[0].id)) {
     L.marker([t.base.pos.lat, t.base.pos.lng], { icon: L.divIcon({ className: '', html: '<div class="pin base"><span>⌂</span></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 1000 })
       .bindTooltip('Apartment', { direction: 'top', offset: [0, -14] }).addTo(layer);
     bounds.push([t.base.pos.lat, t.base.pos.lng]);
@@ -87,6 +87,7 @@ const cats: { id: typeof catF.value; label: string; icon?: string }[] = [
     <div ref="el" class="map" />
     <div class="top">
       <div v-if="t.cities.length > 1" class="chips">
+        <button class="chip" :class="{ on: cityF === 'all' }" @click="cityF = 'all'">All cities</button>
         <button v-for="c in t.cities" :key="c.id" class="chip" :class="{ on: cityF === c.id }" @click="cityF = c.id">{{ c.name }}</button>
       </div>
       <div class="chips">

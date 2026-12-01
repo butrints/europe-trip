@@ -72,7 +72,16 @@ const nav = (p: { pos: { lat: number; lng: number }; name: string }) => navLinks
 // view-only UI state
 const sumOpen = ref(false);
 const ideasOpen = ref(pickPlaces.value.length === 0);
-watch(sel, () => { sumOpen.value = false; ideasOpen.value = pickPlaces.value.length === 0; });
+const tipsOpen = ref(false);
+watch(sel, () => { sumOpen.value = false; tipsOpen.value = false; ideasOpen.value = pickPlaces.value.length === 0; });
+
+/** Long days get Morning / Afternoon / Evening headers so the timeline is easier to scan. */
+const partOf = (time: string) => { const m = toMin(time); return m < 480 ? 'Early morning' : m < 720 ? 'Morning' : m < 1020 ? 'Afternoon' : 'Evening'; };
+const partBefore = (i: number) => {
+  if (anchors.value.length < 6) return null;
+  const cur = partOf(anchors.value[i].time!);
+  return i === 0 || partOf(anchors.value[i - 1].time!) !== cur ? cur : null;
+};
 
 /** Free blocks of 2 h+ between fixed items — the part of the day you build yourself. */
 const gapAfter = (i: number) => {
@@ -136,12 +145,36 @@ function jumpToIdeas() { ideasOpen.value = true; document.getElementById('ideas'
 
     <div v-if="day.tags?.length" class="dtags"><span v-for="tg in day.tags" :key="tg" class="tag" style="--tag: var(--sec); --tag-soft: var(--sec-soft)">{{ tg }}</span></div>
 
+    <!-- Good to know (first-timer tips for this day) -->
+    <section v-if="day.tips?.length" class="card tips">
+      <button class="tips-h" :aria-expanded="tipsOpen" @click="tipsOpen = !tipsOpen">
+        <span class="ico-tile" style="--k: var(--sec); --k-soft: var(--sec-soft)"><Icon name="info" :size="18" /></span>
+        <span class="th"><b>{{ day.tipsTitle ?? 'Good to know' }}</b><small>{{ day.tips.length }} quick tips · tap to {{ tipsOpen ? 'hide' : 'read' }}</small></span>
+        <Icon name="chevron" :size="16" :class="['tc', { open: tipsOpen }]" />
+      </button>
+      <dl v-if="tipsOpen" class="tips-l">
+        <div v-for="tp in day.tips" :key="tp.title"><dt>{{ tp.title }}</dt><dd>{{ tp.text }}</dd></div>
+      </dl>
+    </section>
+
+    <!-- Ready-made walking routes in Google Maps -->
+    <section v-if="day.maps?.length" class="card pad maps">
+      <div class="maps-h"><Icon name="map" :size="18" /><b>The walk in Google Maps</b></div>
+      <a v-for="(m, i) in day.maps" :key="m.url" class="mlink" :href="m.url" target="_blank" rel="noopener">
+        <span class="mn num">{{ i + 1 }}</span>
+        <span class="mt"><b>{{ m.label }}</b><small v-if="m.sub">{{ m.sub }}</small></span>
+        <Icon name="nav" :size="16" />
+      </a>
+    </section>
+
     <!-- Fixed anchors -->
     <section v-if="anchors.length">
       <div class="sec-head"><span class="dot" />Fixed times<span class="count">{{ anchors.length }}</span><span v-if="dayCity" class="where">{{ dayCity.name }}</span></div>
       <div class="stack">
         <template v-for="(it, i) in anchors" :key="it.id">
+          <h2 v-if="partBefore(i)" class="part">{{ partBefore(i) }}</h2>
           <TimelineItem :item="it" :done="done.has(it.id)" :is-now="it.id === currentId" :is-past="isPast(it.id)" @toggle="done.toggle(it.id)" />
+          <p v-if="it.next && i < anchors.length - 1" class="leg"><Icon :name="it.next.mode === 'tram' ? 'tram' : 'walk'" :size="16" /><span>{{ it.next.text }}</span></p>
           <button v-if="gapAfter(i)" class="gap" @click="jumpToIdeas">
             <span class="gt num">{{ gapAfter(i)!.from }} → {{ gapAfter(i)!.to }}</span>
             <span class="gl">{{ gapAfter(i)!.label }} · your picks + ideas</span>
@@ -229,6 +262,34 @@ function jumpToIdeas() { ideasOpen.value = true; document.getElementById('ideas'
 .gap .gt { font-size: 13px; font-weight: 700; color: var(--fg); white-space: nowrap; }
 .gap .gl { flex: 1; font-size: 13px; min-width: 0; }
 .gap .ic { color: var(--sec); }
+.part { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+.part::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.part:first-child { margin-top: 0; }
+.leg { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 -4px 64px; padding: 2px 0 2px 12px; border-left: 2px dotted var(--line-2); font-size: 13px; line-height: 1.4; color: var(--fg-2); }
+.leg svg { flex: none; margin-top: 1px; color: var(--sec); }
+
+/* google maps routes */
+.maps { margin-top: 12px; display: grid; gap: 8px; }
+.maps-h { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--fg); }
+.maps-h svg { color: var(--sec); }
+.mlink { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--r-md); background: var(--sec-soft); color: var(--sec); }
+.mlink:active { transform: scale(.98); }
+.mlink .mn { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sec); color: #fff; font-size: 13px; font-weight: 700; }
+.mlink .mt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.mlink .mt b { font-size: 14px; font-weight: 700; color: var(--fg); }
+.mlink .mt small { font-size: 12px; line-height: 1.35; color: var(--fg-2); }
+
+/* good to know */
+.tips { margin-top: 12px; overflow: hidden; }
+.tips-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px; text-align: left; }
+.tips-h .th { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.tips-h b { font-size: 15px; font-weight: 700; color: var(--fg); }
+.tips-h small { font-size: 13px; color: var(--fg-2); }
+.tips-h .tc { color: var(--fg-3); transform: rotate(90deg); transition: transform .2s var(--ease); }
+.tips-h .tc.open { transform: rotate(-90deg); }
+.tips-l { display: grid; gap: 12px; padding: 4px 16px 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+.tips-l dt { font-size: 13px; font-weight: 700; color: var(--fg); }
+.tips-l dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--fg-2); }
 
 /* picks */
 .pick { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }

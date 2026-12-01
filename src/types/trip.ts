@@ -70,6 +70,7 @@ export interface DayItem {
   notes?: string[];
   tags?: string[];
   optional?: boolean;
+  next?: { mode?: 'walk' | 'tram'; text: string };  // how to get from here to the next fixed item
 }
 
 export interface Day {
@@ -80,6 +81,9 @@ export interface Day {
   hero?: string;
   tags?: string[];
   sun?: { rise: string; set: string };
+  tipsTitle?: string;          // heading of the "good to know" card
+  tips?: { title: string; text: string }[];
+  maps?: { label: string; sub?: string; url: string }[];  // ready-made Google Maps routes for the day
   items: DayItem[];
 }
 

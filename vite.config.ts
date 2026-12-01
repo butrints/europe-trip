@@ -5,6 +5,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   base: './',
+  // Visual Studio keeps files in .vs locked; watching them crashes the dev server (EBUSY).
+  server: { watch: { ignored: ['**/.vs/**'] } },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     vue(),

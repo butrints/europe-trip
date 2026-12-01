@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { DayItem, ItemKind } from '@/types/trip';
 import { useTrip } from '@/composables/useTrip';
 import { openRoute } from '@/composables/useSheet';
@@ -20,6 +20,11 @@ const kindStyle = computed(() => {
 });
 const tagStyle = (t: string) => (tagToken[t] ? { '--tag': `var(--k-${tagToken[t]})`, '--tag-soft': `var(--k-${tagToken[t]}-soft)` } : undefined);
 const rideLegs = computed(() => r.value?.steps.filter((x) => x.mode !== 'walk') ?? []);
+// Several notes = a tip list: the first one is always visible, the rest open on tap.
+const notes = computed(() => props.item.notes ?? []);
+const notesOpen = ref(false);
+const shownNotes = computed(() => (notesOpen.value ? notes.value : notes.value.slice(0, 1)));
+const moreLabel = computed(() => { const n = notes.value.length - 1; return `${n} more tip${n > 1 ? 's' : ''}`; });
 </script>
 
 <template>
@@ -38,8 +43,11 @@ const rideLegs = computed(() => r.value?.steps.filter((x) => x.mode !== 'walk') 
         </div>
         <button class="check" :class="{ on: done }" :aria-label="done ? 'Mark not done' : 'Mark done'" @click.stop="emit('toggle')"><Icon name="check" :size="16" /></button>
       </div>
-      <div v-if="!compact && item.notes?.length" class="notes">
-        <p v-for="(n, i) in item.notes" :key="i">{{ n }}</p>
+      <div v-if="!compact && notes.length" class="notes" :class="{ list: notes.length > 1 }">
+        <p v-for="(n, i) in shownNotes" :key="i">{{ n }}</p>
+        <button v-if="notes.length > 1" class="nmore" :aria-expanded="notesOpen" @click.stop="notesOpen = !notesOpen">
+          {{ notesOpen ? 'Show less' : moreLabel }}<Icon name="chevron" :size="14" :class="{ up: notesOpen }" />
+        </button>
       </div>
       <div v-if="item.tags?.length || item.optional || p?.price" class="meta">
         <span v-if="item.optional" class="tag">optional</span>
@@ -83,6 +91,11 @@ h3 { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--fg); }
 .sub { font-size: 13px; line-height: 1.4; color: var(--fg-2); margin-top: 2px; }
 
 .notes { display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--fg); }
+.notes.list p { position: relative; padding-left: 14px; }
+.notes.list p::before { content: ''; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--k, var(--sec)); }
+.nmore { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; margin-top: 2px; border-radius: 999px; background: var(--sec-soft); color: var(--sec); font-size: 13px; font-weight: 600; }
+.nmore .ic, .nmore svg { transform: rotate(90deg); transition: transform .2s var(--ease); }
+.nmore .up { transform: rotate(-90deg); }
 
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .price { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--fg-2); }
